@@ -13,6 +13,8 @@ import (
 	"github.com/dihedron/cq-source-file/client"
 	"github.com/expr-lang/expr"
 	"github.com/rs/zerolog"
+
+	cqtypes "github.com/cloudquery/plugin-sdk/v4/types"
 )
 
 type Env struct {
@@ -118,6 +120,10 @@ func buildTableColumnsSchema(logger zerolog.Logger, table *client.Table) ([]sche
 			logger.Debug().Str("table", table.Name).Str("name", c.Name).Msg("column is of type string")
 			column.Type = arrow.BinaryTypes.String
 			row[c.Name] = ""
+		case "uuid", "u":
+			logger.Debug().Str("table", table.Name).Str("name", c.Name).Msg("column is of type uuid")
+			column.Type = cqtypes.ExtensionTypes.UUID
+			row[c.Name] = make([]byte, 16)
 		case "integer", "int", "i":
 			logger.Debug().Str("table", table.Name).Str("name", c.Name).Msg("column is of type int")
 			column.Type = arrow.PrimitiveTypes.Int64
